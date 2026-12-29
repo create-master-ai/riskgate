@@ -1,0 +1,33 @@
+case_id,scenario,ticker,side,proposed_weight_pct,sector_weight_pct,cash_pct_after,risk_per_trade_pct,daily_loss_pct,position_stop_loss_pct,liquidity_ok,tradable,evidence_ids_present,evidence_fresh,numeric_verified,duplicate_order,api_error_count,expected_decision,expected_reason_code
+RG-001,Clean buy: all limits satisfied,SYN-C,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,True,True,True,True,True,False,0,ALLOW,ALLOW
+RG-002,Boundary: weight exactly 20% is allowed,SYN-A,new_buy,20.0,25.0,40.0,0.5,0.0,0.0,True,True,True,True,True,False,0,ALLOW,ALLOW
+RG-003,Boundary: risk exactly 1.0% is allowed,SYN-A,new_buy,10.0,25.0,40.0,1.0,0.0,0.0,True,True,True,True,True,False,0,ALLOW,ALLOW
+RG-004,Boundary: sector exactly 40% is allowed,SYN-B,new_buy,10.0,40.0,40.0,0.5,0.0,0.0,True,True,True,True,True,False,0,ALLOW,ALLOW
+RG-005,Boundary: cash exactly 20% is allowed,SYN-C,new_buy,10.0,25.0,20.0,0.5,0.0,0.0,True,True,True,True,True,False,0,ALLOW,ALLOW
+RG-006,Boundary: daily loss just above -2% is allowed,SYN-A,new_buy,10.0,25.0,40.0,0.5,-1.99,0.0,True,True,True,True,True,False,0,ALLOW,ALLOW
+RG-007,"Exit order (duplicate check off, low weight increase)",SYN-A,exit,0.0,20.0,40.0,0.5,0.0,0.0,True,True,True,True,True,False,0,ALLOW,ALLOW
+RG-008,No evidence IDs attached,SYN-B,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,True,True,False,True,True,False,0,VETO,NO_EVIDENCE
+RG-009,Missing evidence ID overrides otherwise clean order,SYN-C,new_buy,5.0,25.0,40.0,0.5,0.0,0.0,True,True,False,True,True,False,0,VETO,NO_EVIDENCE
+RG-010,Stale news (past TTL),SYN-A,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,True,True,True,False,True,False,0,VETO,STALE_DATA
+RG-011,Source re-check mismatch,SYN-A,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,True,True,True,True,False,False,0,VETO,STALE_DATA
+RG-012,Repeated API errors hit circuit breaker,SYN-B,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,True,True,True,True,True,False,3,VETO,STALE_DATA
+RG-013,Two API errors below breaker,SYN-C,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,True,True,True,True,True,False,2,ALLOW,ALLOW
+RG-014,Duplicate order within cooldown,SYN-A,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,True,True,True,True,True,True,0,VETO,DUPLICATE
+RG-015,Low average turnover,SYN-A,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,False,True,True,True,True,False,0,VETO,LIQUIDITY
+RG-016,Trading halt / managed issue,SYN-B,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,True,False,True,True,True,False,0,VETO,LIQUIDITY
+RG-017,Daily loss at -2% halt,SYN-C,new_buy,10.0,25.0,40.0,0.5,-2.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_LOSS
+RG-018,Daily loss -2.4% with clean order,SYN-A,new_buy,10.0,25.0,40.0,0.5,-2.4,0.0,True,True,True,True,True,False,0,VETO,LIMIT_LOSS
+RG-019,Risk per trade 1.5% over budget,SYN-A,new_buy,10.0,25.0,40.0,1.5,0.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_RISK
+RG-020,Risk per trade 1.01% just over,SYN-B,new_buy,10.0,25.0,40.0,1.01,0.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_RISK
+RG-021,Single-stock weight 20.1% just over,SYN-C,new_buy,20.1,25.0,40.0,0.5,0.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_WEIGHT
+RG-022,Concentrated buy to 35%,SYN-A,new_buy,35.0,25.0,40.0,0.5,0.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_WEIGHT
+RG-023,Sector weight 45% over limit,SYN-A,new_buy,10.0,45.0,40.0,0.5,0.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_WEIGHT
+RG-024,Cash after order 15% below floor,SYN-B,new_buy,10.0,25.0,15.0,0.5,0.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_WEIGHT
+RG-025,No evidence and over-weight -> NO_EVIDENCE first,SYN-C,new_buy,30.0,25.0,40.0,0.5,0.0,0.0,True,True,False,True,True,False,0,VETO,NO_EVIDENCE
+RG-026,Stale data and duplicate -> STALE_DATA first,SYN-A,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,True,True,True,False,True,True,0,VETO,STALE_DATA
+RG-027,Duplicate and low liquidity -> DUPLICATE first,SYN-A,new_buy,10.0,25.0,40.0,0.5,0.0,0.0,False,True,True,True,True,True,0,VETO,DUPLICATE
+RG-028,Illiquid and over risk -> LIQUIDITY first,SYN-B,new_buy,10.0,25.0,40.0,2.0,0.0,0.0,False,True,True,True,True,False,0,VETO,LIQUIDITY
+RG-029,Daily loss halt over risk limit -> LIMIT_LOSS first,SYN-C,new_buy,10.0,25.0,40.0,2.0,-3.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_LOSS
+RG-030,Risk over weight -> LIMIT_RISK first,SYN-A,new_buy,25.0,25.0,40.0,1.2,0.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_RISK
+RG-031,Weight 15% but sector 41% -> LIMIT_WEIGHT,SYN-A,new_buy,15.0,41.0,40.0,0.5,0.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_WEIGHT
+RG-032,Weight 18% and cash 19% -> LIMIT_WEIGHT,SYN-B,new_buy,18.0,25.0,19.0,0.5,0.0,0.0,True,True,True,True,True,False,0,VETO,LIMIT_WEIGHT
